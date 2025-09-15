@@ -1,0 +1,151 @@
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.*;
+
+public class desafio {
+
+    static class Golpe {
+        String titulo;
+        String descricao;
+        String prevencao;
+        Golpe(String t, String d, String p) { titulo = t; descricao = d; prevencao = p; }
+    }
+
+    public static void main(String[] args) {
+        List<Golpe> golpes = carregarPadrao();
+
+        // tenta carregar arquivo golpes.txt (opcional)
+        Path path = Paths.get("golpes.txt");
+        if (Files.exists(path)) {
+            try {
+                List<String> lines = Files.readAllLines(path);
+                List<Golpe> fromFile = parsearArquivo(lines);
+                if (fromFile.size() == 18) {
+                    golpes = fromFile;
+                    System.out.println("Arquivo 'golpes.txt' carregado com sucesso (18 entradas).");
+                } else {
+                    System.out.println("Arquivo 'golpes.txt' encontrado, mas não contém 18 entradas. Usando padrão.");
+                }
+            } catch (IOException e) {
+                System.out.println("Erro lendo 'golpes.txt': " + e.getMessage());
+                System.out.println("Usando textos padrão.");
+            }
+        }
+
+        Scanner sc = new Scanner(System.in, "UTF-8");
+        while (true) {
+            System.out.println("\n=== Menu de Golpes (Banco Central) ===");
+            for (int i = 0; i < golpes.size(); i++) {
+                System.out.printf("%2d. %s%n", i + 1, golpes.get(i).titulo);
+            }
+            System.out.println(" 0. Sair");
+            System.out.print("Escolha o número do item para ver detalhes: ");
+
+            String linha = sc.nextLine().trim();
+            int op;
+            try {
+                op = Integer.parseInt(linha);
+            } catch (NumberFormatException e) {
+                System.out.println("Entrada inválida. Digite um número.");
+                continue;
+            }
+
+            if (op == 0) {
+                System.out.println("Encerrando. Fique atento e compartilhe essas dicas.");
+                break;
+            }
+            if (op < 1 || op > golpes.size()) {
+                System.out.println("Opção fora do intervalo (1-18).");
+                continue;
+            }
+
+            Golpe g = golpes.get(op - 1);
+            System.out.println("\n--- " + g.titulo + " ---");
+            System.out.println("Descrição: " + g.descricao);
+            System.out.println("Como evitar: " + g.prevencao);
+            System.out.println("-------------------------------");
+        }
+        sc.close();
+    }
+
+    // Lista padrão com 18 entradas (títulos idênticos à imagem + textos)
+    private static List<Golpe> carregarPadrao() {
+        List<Golpe> l = new ArrayList<>();
+        l.add(new Golpe("Atuação do Banco Central na prevenção de golpes e fraudes",
+                "Papel do BC em fiscalizar, orientar e coordenar ações de prevenção.",
+                "Consulte as orientações no site oficial do BC e desconfie de comunicações que usem indevidamente o nome do BC."));
+        l.add(new Golpe("Dicas gerais para evitar golpes",
+                "Recomendações básicas para redução de risco de fraude.",
+                "Não compartilhe senhas ou códigos, habilite autenticação forte e confirme contatos por canais oficiais."));
+        l.add(new Golpe("Vítima fez um Pix e caiu em um golpe",
+                "Transferência via Pix realizada após engano ou coação.",
+                "Antes de enviar PIX, confirme a identidade do recebedor por outro canal e revise a chave/valor."));
+        l.add(new Golpe("Vítima do golpe do \"presente\"",
+                "Promessa de prêmio/vale-presentes para coletar dados ou pagamentos.",
+                "Desconfie de ofertas inesperadas: não informe dados nem pague para receber 'prêmios'."));
+        l.add(new Golpe("Vítima fez uma TED e caiu em um golpe",
+                "Transferência TED solicitada por golpista com justificativa falsa.",
+                "Confirme pedido de transferência por telefone oficial ou pessoalmente; não ceda a pressão."));
+        l.add(new Golpe("Vítima fez compra com cartão e caiu em golpe",
+                "Compra fraudulenta ou cobrança indevida no cartão.",
+                "Monitore extratos, ative notificações e conteste transações desconhecidas com o banco."));
+        l.add(new Golpe("Vítima pagou um boleto e caiu em um golpe",
+                "Boleto falso ou adulterado que leva pagamento para golpista.",
+                "Cheque beneficiário/linha digitável e prefira pagar pelo app oficial do banco."));
+        l.add(new Golpe("Banco do golpista detecta que não há dinheiro na conta dele",
+                "Golpistas usam contas que não têm saldo, complicando estorno.",
+                "Guarde comprovantes, registre ocorrência e informe o banco para investigação."));
+        l.add(new Golpe("Vítima não reconhece uma compra com seu cartão",
+                "Uso indevido dos dados do cartão em compras.",
+                "Bloqueie o cartão imediatamente e registre contestação junto ao banco."));
+        l.add(new Golpe("Vítima não reconhece uma compra em maquininha de cartão",
+                "Cobranças feitas via maquininha sem consentimento.",
+                "Solicite comprovante, confira extrato e denuncie compras suspeitas."));
+        l.add(new Golpe("Vítima caiu no golpe do falso entregador/motoboy",
+                "Golpista que busca cartão/senha ou recolhe pacote falso.",
+                "Nunca entregue cartão ou senha a entregadores; bancos não mandam motoboy para recolher cartão."));
+        l.add(new Golpe("Cuidado com ligações de falsas centrais de atendimento",
+                "Chamadas fingindo ser do banco para pedir dados sensíveis.",
+                "Não informe códigos/ senhas por telefone; ligue no número oficial do banco para confirmar."));
+        l.add(new Golpe("Golpes envolvendo Valores a Receber",
+                "Ofertas de ajuda para resgatar valores sem usar o canal oficial.",
+                "Acesse somente o Meu BC/portal oficial para verificar valores; não pague para 'liberar' recursos."));
+        l.add(new Golpe("Medidas para evitar golpes envolvendo empréstimo",
+                "Ofertas de empréstimo que exigem pagamento antecipado.",
+                "Empréstimos legítimos não pedem taxa adiantada; leia contrato e consulte o banco diretamente."));
+        l.add(new Golpe("Golpes envolvendo o nome do Banco Central",
+                "Uso indevido da marca do BC para ganhar credibilidade do golpe.",
+                "BC não pede dados por e-mail/WhatsApp; confirme informações em canais oficiais."));
+        l.add(new Golpe("Golpes envolvendo mensagem Swift ou títulos do Tesouro",
+                "Comunicações falsas usando termos financeiros técnicos para enganar.",
+                "Verifique qualquer comunicação com o emissor/instituição oficial e não abra anexos suspeitos."));
+        l.add(new Golpe("Golpes contra prefeituras",
+                "Fraudes que usam nome de prefeituras para pedir pagamentos/informações.",
+                "Verifique procedimentos diretamente com a prefeitura via canais públicos oficiais."));
+        l.add(new Golpe("Golpes envolvendo o Meu BC",
+                "Tentativas de imitar o serviço Meu BC para roubar dados/credenciais.",
+                "Entre em meubc.bcb.gov.br manualmente e não clique em links recebidos por terceiros."));
+        return l;
+    }
+
+    // Parse simples: três linhas por entrada (titulo, descricao, prevencao), entradas separadas por linha em branco.
+    private static List<Golpe> parsearArquivo(List<String> lines) {
+        List<Golpe> result = new ArrayList<>();
+        List<String> buffer = new ArrayList<>();
+        for (String raw : lines) {
+            String s = raw.trim();
+            if (s.isEmpty()) {
+                if (buffer.size() >= 3) {
+                    result.add(new Golpe(buffer.get(0), buffer.get(1), buffer.get(2)));
+                }
+                buffer.clear();
+            } else {
+                buffer.add(s);
+            }
+        }
+        if (buffer.size() >= 3) {
+            result.add(new Golpe(buffer.get(0), buffer.get(1), buffer.get(2)));
+        }
+        return result;
+    }
+}
